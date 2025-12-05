@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Book } from './model/book.model';
 import { Model } from 'mongoose';
 import { CreateBookInput } from './dto/create-book.input';
+import { UpdateBookInput } from './dto/update-book.input';
 
 @Injectable()
 export class BookService {
@@ -23,5 +24,22 @@ export class BookService {
       throw new NotFoundException('Book not found');
     }
     return book;
+  }
+
+  async update(input: UpdateBookInput): Promise<Book> {
+    const existingBook = await this.bookModel.findById(input.id).exec();
+    if (!existingBook) {
+      throw new NotFoundException('Book not found');
+    }
+    Object.assign(existingBook, input);
+    return existingBook.save();
+  }
+
+  async remove(id: string): Promise<boolean> {
+    const result = await this.bookModel.findByIdAndDelete(id).exec();
+    if (!result) {
+      throw new NotFoundException('Book not found');
+    }
+    return true;
   }
 }
